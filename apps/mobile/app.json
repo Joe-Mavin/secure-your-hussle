@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Safe Accross",
+    "slug": "safe-accross",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["android"],
+    "android": {
+      "package": "com.safeaccross.app",
+      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "CAMERA", "RECORD_AUDIO"]
+    },
+    "plugins": ["expo-secure-store", "expo-location", "expo-image-picker"]
+  }
+}
+

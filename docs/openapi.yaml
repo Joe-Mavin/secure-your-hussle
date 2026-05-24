@@ -1,0 +1,176 @@
+openapi: 3.1.0
+info:
+  title: Safe Accross API
+  version: 0.1.0
+  description: Privacy-first safety, anonymous profile, messaging, route token, M-Pesa, and streaming API.
+servers:
+  - url: http://localhost:4000/api/v1
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          const: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+    AuthSession:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+            alias:
+              type: string
+            reputationScore:
+              type: integer
+            verificationLevel:
+              type: string
+        tokens:
+          type: object
+          properties:
+            accessToken:
+              type: string
+            refreshToken:
+              type: string
+            expiresInSeconds:
+              type: integer
+    EncryptedEnvelope:
+      type: object
+      required: [ciphertext, nonce, keyVersion, expiresAt]
+      properties:
+        ciphertext:
+          type: string
+        nonce:
+          type: string
+        keyVersion:
+          type: integer
+        expiresAt:
+          type: string
+          format: date-time
+paths:
+  /auth/register:
+    post:
+      security: []
+      summary: Create alias-only account
+      responses:
+        "201":
+          description: Registered session
+  /auth/login:
+    post:
+      security: []
+      summary: Authenticate by alias
+      responses:
+        "200":
+          description: Authenticated session
+  /profile/me:
+    get:
+      summary: Get current anonymous profile
+      responses:
+        "200":
+          description: Profile
+    put:
+      summary: Update anonymous profile
+      responses:
+        "200":
+          description: Updated profile
+  /discovery/users:
+    get:
+      summary: Browse public-safe aliases
+      responses:
+        "200":
+          description: Discovery results
+  /messages/rooms/{roomId}/messages:
+    get:
+      summary: List encrypted message envelopes
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Message envelopes
+    post:
+      summary: Store encrypted ephemeral message
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EncryptedEnvelope"
+      responses:
+        "201":
+          description: Stored encrypted envelope
+  /navigation/routes:
+    post:
+      summary: Create expiring route token
+      responses:
+        "201":
+          description: Route token
+  /payments/mpesa/stk:
+    post:
+      summary: Initiate backend-only M-Pesa STK push
+      responses:
+        "201":
+          description: Pending payment intent
+  /payments/mpesa/callback:
+    post:
+      security: []
+      summary: Receive and validate Daraja callback
+      responses:
+        "200":
+          description: Callback accepted
+  /streaming/sessions:
+    get:
+      summary: List premium live sessions
+      responses:
+        "200":
+          description: Live sessions
+    post:
+      summary: Create privacy-controlled one-on-one live session
+      responses:
+        "201":
+          description: Created live session
+  /safety/sos:
+    post:
+      summary: Trigger SOS to trusted contacts
+      responses:
+        "201":
+          description: SOS event
+  /settings/privacy:
+    get:
+      summary: Get privacy settings
+      responses:
+        "200":
+          description: Privacy settings
+    put:
+      summary: Update privacy settings
+      responses:
+        "200":
+          description: Updated privacy settings
+

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+coverage/
+.expo/
+.expo-shared/
+android/.gradle/
+android/app/build/
+ios/Pods/
+*.log
+.env
+.env.*
+!.env.example
+yarn.lock
+pnpm-lock.yaml
+tmp/
+.DS_Store
